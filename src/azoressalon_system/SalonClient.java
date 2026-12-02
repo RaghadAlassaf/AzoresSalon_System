@@ -14,6 +14,8 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+// Manages client-side network communication using TCP sockets.
+// Each request uses a separate connection to the salon server.
 public class SalonClient {
    
     private static final String HOST = "127.0.0.1";
@@ -66,19 +68,25 @@ public class SalonClient {
             throw new IOException("The server took too long to respond. Please verify the request status.", ex);
         }
     }
-
-    // Reads a line and detects connection failures.
+    
+    // Reads a line and detects connection failures or response timeouts.
     private static String readLine(Scanner input) throws IOException {
-        if (!input.hasNextLine()) {
-            if (input.ioException() != null) {
-                throw input.ioException();
-            }
+      if (!input.hasNextLine()) {
+        IOException error = input.ioException();
 
-            throw new IOException("The server disconnected before completing the response.");
+         if (error instanceof SocketTimeoutException) {
+            throw new IOException("The server took too long to respond. Please verify the request status.", error);
         }
 
-        return input.nextLine();
+          if (error != null) {
+            throw new IOException("An error occurred while receiving data from the server.", error);
+        }
+
+        throw new IOException("The server disconnected before completing the response.");
     }
+
+     return input.nextLine();
+  }
 
     // Converts numeric response fields into integers.
     private static int parseNumber(String value, String message) throws IOException {

@@ -30,7 +30,8 @@ public class CartFrame extends JFrame {
     static final Font NORMAL = new Font("Serif", Font.PLAIN, 15);
     static final Font SMALL = new Font("Serif", Font.PLAIN, 13);
 
-    // Holds the service details for one item in the cart
+    // Holds the details of one service added to the cart.
+    // Declared static because it does not require an instance of CartFrame.
     static class CartItem {
         String name, date, time;
         int price;
@@ -43,7 +44,8 @@ public class CartFrame extends JFrame {
         }
     }
 
-    // Stores the services added to the shopping cart
+    // Stores the selected services across the customer's GUI screens.
+    // Each client instance maintains its own cart, which is accessed on the EDT.
     private static final List<CartItem> cart = new ArrayList<>();
 
     private JPanel cartListPanel;
@@ -59,6 +61,7 @@ public class CartFrame extends JFrame {
         refreshCart();
     }
 
+    // Controls the layout and scrolling behavior of the cart items.
     static class ListPanel extends JPanel implements Scrollable {
 
         ListPanel() {

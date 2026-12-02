@@ -79,6 +79,7 @@ public class BookingTask implements Callable<String> {
             String bookingId;
 
             try (Connection conn = DatabaseConnection.getConnection()) {
+                // Starts a transaction to save the booking and its services together.
                 conn.setAutoCommit(false);
 
                 try {
@@ -86,6 +87,7 @@ public class BookingTask implements Callable<String> {
                     bookingId = nextBookingId(conn);
                     insertBooking(conn, bookingId);
                     insertBookingServices(conn, bookingId);
+                    // Saves all booking records after every database operation succeeds.
                     conn.commit();
                 } catch (SQLException | IOException | RuntimeException ex) {
                     // Cancels database changes if an operation fails
