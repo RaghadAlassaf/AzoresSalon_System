@@ -8,7 +8,6 @@ package azoressalon_system;
  *
  * @author ragha
  */
-
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -17,7 +16,7 @@ import java.util.*;
 // Manages client-side network communication using TCP sockets.
 // Each request uses a separate connection to the salon server.
 public class SalonClient {
-   
+
     private static final String HOST = "127.0.0.1";
     private static final int PORT = 8189;
     private static final int CONNECTION_TIMEOUT = 5000;
@@ -30,8 +29,7 @@ public class SalonClient {
 
             socket.setSoTimeout(READ_TIMEOUT);
 
-            try (Scanner input = new Scanner(socket.getInputStream(), StandardCharsets.UTF_8);
-                 PrintWriter output = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8)) {
+            try (Scanner input = new Scanner(socket.getInputStream(), StandardCharsets.UTF_8); PrintWriter output = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8)) {
                 for (String line : request) {
                     if (line == null || line.contains("\n") || line.contains("\r")) {
                         throw new IOException("Invalid request data.");
@@ -68,25 +66,25 @@ public class SalonClient {
             throw new IOException("The server took too long to respond. Please verify the request status.", ex);
         }
     }
-    
+
     // Reads a line and detects connection failures or response timeouts.
     private static String readLine(Scanner input) throws IOException {
-      if (!input.hasNextLine()) {
-        IOException error = input.ioException();
+        if (!input.hasNextLine()) {
+            IOException error = input.ioException();
 
-         if (error instanceof SocketTimeoutException) {
-            throw new IOException("The server took too long to respond. Please verify the request status.", error);
+            if (error instanceof SocketTimeoutException) {
+                throw new IOException("The server took too long to respond. Please verify the request status.", error);
+            }
+
+            if (error != null) {
+                throw new IOException("An error occurred while receiving data from the server.", error);
+            }
+
+            throw new IOException("The server disconnected before completing the response.");
         }
 
-          if (error != null) {
-            throw new IOException("An error occurred while receiving data from the server.", error);
-        }
-
-        throw new IOException("The server disconnected before completing the response.");
+        return input.nextLine();
     }
-
-     return input.nextLine();
-  }
 
     // Converts numeric response fields into integers.
     private static int parseNumber(String value, String message) throws IOException {
@@ -226,4 +224,3 @@ public class SalonClient {
         }
     }
 }
-

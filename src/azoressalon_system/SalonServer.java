@@ -8,7 +8,6 @@ package azoressalon_system;
  *
  * @author ragha
  */
-
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +23,7 @@ import java.util.concurrent.*;
  * database operations, service files, customer accounts, and booking tasks.
  */
 public class SalonServer {
-    
+
     private static final int PORT = 8189;
 
     // Creates three reusable worker threads for booking tasks
@@ -288,24 +287,24 @@ public class SalonServer {
         }
         return response;
     }
-    
+
     // Ends the customer's login session
     private static List<String> logout(String token) {
-      Integer customerId;
+        Integer customerId;
 
-    // CRITICAL SECTION: Protects session removal from concurrent access
-     synchronized (SESSION_LOCK) {
-        customerId = sessions.remove(token);
+        // CRITICAL SECTION: Protects session removal from concurrent access
+        synchronized (SESSION_LOCK) {
+            customerId = sessions.remove(token);
+        }
+
+        if (customerId != null) {
+            System.out.println("Customer logged out: " + customerId);
+        }
+
+        List<String> response = new ArrayList<>();
+        response.add("Logged out successfully.");
+        return response;
     }
-
-     if (customerId != null) {
-        System.out.println("Customer logged out: " + customerId);
-    }
-
-     List<String> response = new ArrayList<>();
-     response.add("Logged out successfully.");
-     return response;
- }
 
     // Reads services from the server-side services file
     private static List<String> getServices(String category) throws IOException {
